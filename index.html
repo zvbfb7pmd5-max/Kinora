@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kinora — онлайн-кинотеатр</title>
+<style>
+:root{--h:250;--s:12%;--bg:hsl(var(--h) var(--s) 8%);--glass:hsl(var(--h) var(--s) 18%/.55);--line:hsl(var(--h) var(--s) 90%/.1);--tx:#ececf2;--mut:#9a9aaa;--ac:hsl(var(--h) 70% 65%);--r:16px}
+body.light{--bg:hsl(var(--h) 20% 94%);--glass:hsl(0 0% 100%/.7);--line:#0002;--tx:#1b1b24;--mut:#666}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--tx);min-height:100vh;transition:background .5s,color .4s;background-image:radial-gradient(60vw 40vw at 80% -10%,color-mix(in srgb,var(--ac) 22%,transparent),transparent),radial-gradient(40vw 30vw at -10% 60%,color-mix(in srgb,var(--ac) 12%,transparent),transparent);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}
+.g{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:var(--r)}
+header{position:sticky;top:0;z-index:20;display:flex;gap:14px;align-items:center;padding:10px 18px;margin:10px;flex-wrap:wrap}
+.logo{font-size:1.5rem;font-style:italic;letter-spacing:.5px;cursor:pointer;color:var(--ac);text-shadow:0 0 18px var(--ac)}
+nav{display:flex;position:relative;gap:2px;padding:3px;border-radius:99px;background:#0003}
+nav button{background:none;border:0;padding:8px 16px;border-radius:99px;cursor:pointer;position:relative;z-index:1;transition:color .3s;color:var(--mut)}
+nav button.on{color:#fff}
+#pill{position:absolute;top:3px;bottom:3px;border-radius:99px;background:var(--ac);transition:left .35s cubic-bezier(.4,1.4,.5,1),width .35s;box-shadow:0 0 16px var(--ac)}
+.sw{flex:1;min-width:160px;position:relative}
+.sw input{width:100%;padding:10px 16px;border-radius:99px;border:1px solid var(--line);background:#0003;outline:0;transition:box-shadow .3s}
+.sw input:focus{box-shadow:0 0 0 2px var(--ac)}
+#sug{position:absolute;top:110%;left:0;right:0;padding:6px;display:none}
+#sug div{padding:8px 12px;border-radius:10px;cursor:pointer}#sug div:hover{background:#fff1}
+.ib{background:#0003;border:1px solid var(--line);border-radius:50%;width:40px;height:40px;cursor:pointer;transition:transform .2s,box-shadow .2s;display:grid;place-items:center;overflow:hidden}
+.ib:hover{transform:scale(1.1);box-shadow:0 0 14px var(--ac)}.ib img{width:100%;height:100%;object-fit:cover}
+main{padding:0 18px 60px;max-width:1500px;margin:auto}
+.view{animation:in .4s ease both}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h2{margin:26px 0 12px;font-weight:400;font-size:1.35rem}
+.row{display:flex;gap:14px;overflow-x:auto;padding:8px 4px 16px;scroll-snap-type:x proximity}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.card{flex:0 0 160px;position:relative;border-radius:var(--r);overflow:hidden;cursor:pointer;aspect-ratio:2/3;background:#0004;transition:transform .3s,box-shadow .3s;scroll-snap-align:start}
+.grid .card{flex:none}
+.card:hover{transform:scale(1.06);z-index:2;box-shadow:0 10px 40px #000a,0 0 24px color-mix(in srgb,var(--ac) 50%,transparent)}
+.card img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.card img.ok{opacity:1}
+.card .inf{position:absolute;inset:0;padding:10px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(transparent 35%,#000d);font-size:.82rem;color:#fff}
+.card .inf b{font-weight:600;font-size:.92rem}.card .ov{display:none;color:#ccc;font-size:.72rem;margin-top:4px;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card:hover .ov{display:-webkit-box}.card:hover .inf{background:linear-gradient(#0006,#000e)}
+.rt{position:absolute;top:8px;right:8px;background:#000a;padding:2px 8px;border-radius:99px;font-size:.75rem;color:#fff}
+.sk{background:linear-gradient(90deg,#fff1 25%,#fff3 50%,#fff1 75%);background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.btn{background:var(--ac);color:#fff;border:0;padding:11px 22px;border-radius:99px;cursor:pointer;transition:transform .2s,box-shadow .2s;box-shadow:0 0 18px color-mix(in srgb,var(--ac) 50%,transparent)}
+.btn:hover{transform:translateY(-2px)}.btn.o{background:#0003;color:var(--tx);box-shadow:none;border:1px solid var(--line)}
+.hero{min-height:56vh;border-radius:var(--r);background-size:cover;background-position:center 20%;position:relative;overflow:hidden;margin-top:6px}
+.hero>div{position:absolute;inset:0;padding:28px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;background:linear-gradient(90deg,var(--bg),transparent 70%),linear-gradient(transparent 40%,var(--bg))}
+.det{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:26px;padding:24px;margin-top:10px}
+.det img{width:100%;border-radius:var(--r)}.tags span{display:inline-block;margin:3px 6px 3px 0;padding:3px 12px;border-radius:99px;background:#fff1;font-size:.85rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button,select{background:#0003;border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}.chips .on{background:var(--ac);color:#fff}
+select option{color:#000}
+.modal{position:fixed;inset:0;z-index:50;background:#000a;display:none;place-items:center;padding:14px;backdrop-filter:blur(6px)}
+.modal.open{display:grid}.modal>.g{width:min(760px,100%);max-height:92vh;overflow:auto;padding:22px;animation:pop .35s cubic-bezier(.3,1.5,.5,1);background:hsl(var(--h) var(--s) 14%/.9)}
+body.light .modal>.g{background:#fffd}
+@keyframes pop{from{opacity:0;transform:scale(.88)}}
+.pl{aspect-ratio:16/9;width:100%;border:0;border-radius:var(--r);background:#000}
+body.cin #xc{display:block!important}body.cin header,body.cin footer,body.cin .nocin{display:none}
+.sw8{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.sw8 i{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid #fff4;transition:transform .2s}.sw8 i:hover{transform:scale(1.2)}
+label{display:flex;align-items:center;gap:10px;margin:10px 0}
+#toasts{position:fixed;bottom:16px;right:16px;z-index:99;display:grid;gap:8px}
+.toast{padding:12px 18px;animation:in .3s;border-left:3px solid var(--ac)}
+.hide-r .rt{display:none}.hide-s .sw8x{display:none}
+.cal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.cal>div{padding:12px;display:flex;gap:12px;cursor:pointer}.cal img{width:54px;border-radius:8px}
+@media(max-width:700px){.det{grid-template-columns:1fr}.card{flex-basis:130px}.grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="g">
+<span class="logo" onclick="go('home')">Kinora</span>
+<nav id="nav"><span id="pill"></span><button data-t="movie">Фильмы</button><button data-t="tv">Сериалы</button><button data-t="anim">Мультфильмы</button></nav>
+<div class="sw"><input id="q" placeholder="Поиск фильмов и сериалов" autocomplete="off"><div id="sug" class="g"></div></div>
+<button class="ib" title="Избранное" onclick="go('fav')">♥</button>
+<button class="ib" title="Календарь" onclick="go('cal')">▦</button>
+<button class="ib" title="Удиви меня" onclick="rnd()">✦</button>
+<button class="ib" title="Режим кинотеатра" onclick="D.cin=1;save();applyTheme()">◐</button>
+<button class="ib" title="Настройки" onclick="openM('set')">⚙</button>
+<button class="ib" title="Профиль" id="av" onclick="openM('prof')"></button>
+</header>
+<main id="app"></main>
+<div class="modal" id="m"><div class="g" id="mb"></div></div>
+<button class="btn o" id="xc" style="display:none;position:fixed;top:12px;right:12px;z-index:60" onclick="D.cin=0;save();applyTheme()">✕</button>
+<div id="toasts"></div>
+<script>
+window.addEventListener('error',e=>{let b=document.getElementById('eb');if(!b){b=document.createElement('div');b.id='eb';b.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:999;background:#400d;color:#fff;padding:10px 14px;border-radius:12px;font:13px monospace';document.body.append(b)}b.textContent='Ошибка: '+e.message});
+const $=s=>document.querySelector(s),IMG='https://image.tmdb.org/t/p/',API='https://api.themoviedb.org/3';
+const L={ru:{movie:'Фильмы',tv:'Сериалы',anim:'Мультфильмы',pop:'Популярные фильмы',now:'Новинки кино',ptv:'Популярные сериалы',car:'Мультфильмы',top:'Самые высокооценённые',rec:'Рекомендации для вас',new:'Недавно добавленные',cont:'Продолжить просмотр',watch:'Смотреть',fav:'В избранное',unfav:'В избранном',sim:'Похожие',cast:'В ролях',nokey:'Нужен бесплатный ключ TMDB API. Откройте ⚙ Настройки и вставьте его.',err:'Не удалось загрузить данные. Проверьте ключ и соединение.',empty:'Ничего не найдено',nov:'Полный фильм здесь недоступен: показываем официальный трейлер и легальные сервисы.'},
+en:{movie:'Movies',tv:'Series',anim:'Animation',pop:'Popular movies',now:'In theaters',ptv:'Popular series',car:'Animation',top:'Top rated',rec:'Recommended for you',new:'Recently added',cont:'Continue watching',watch:'Watch',fav:'Add to favorites',unfav:'In favorites',sim:'Similar',cast:'Cast',nokey:'A free TMDB API key is required. Open ⚙ Settings and paste it.',err:'Could not load data. Check your key and connection.',empty:'Nothing found',nov:'Full movie is not available here: showing the official trailer and legal services.'}};
+const LS={get(){try{return localStorage.kinora}catch(e){LS.bad=1;return null}},set(v){try{localStorage.kinora=v}catch(e){LS.bad=1}}};
+let saved={};try{saved=JSON.parse(LS.get()||'{}')}catch(e){}
+const D={key:'',lang:'ru',hue:250,color:'',theme:'dark',cin:0,hideR:0,nick:'Гость',ava:'',fav:[],hist:[],...saved};
+const DEFAULT_KEY='7a17ea904d02cdddbcf52e10bb123111';if(!D.key)D.key=DEFAULT_KEY;
+const save=()=>{LS.set(JSON.stringify(D))},t=k=>L[D.lang][k]||k;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const e=document.createElement('div');e.className='toast g';e.textContent=m;$('#toasts').append(e);setTimeout(()=>e.remove(),3200)}
+function v3of(k){if(k.length<=40)return k;try{const a=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).aud;return /^[0-9a-f]{32}$/.test(a)?a:''}catch(e){return ''}}
+async function api(p,q={}){if(!D.key)throw Error('nokey');const u=new URL(API+p),k3=v3of(D.key),v4=D.key.length>40&&!k3;u.search=new URLSearchParams({...(v4?{}:{api_key:k3||D.key}),language:D.lang==='ru'?'ru-RU':'en-US',...q});const r=await fetch(u,v4?{headers:{Authorization:'Bearer '+D.key}}:{});if(r.status===401)throw Error('badkey');if(!r.ok)throw Error('Ответ TMDB: '+r.status);return r.json()}
+/* theme */
+const THEMES={'Тёмно-серая':[250,'12%','dark'],'Чёрная':[0,'0%','dark'],'Фиолетовая':[270,'30%','dark'],'Синяя':[215,'35%','dark'],'Красная':[355,'30%','dark'],'Зелёная':[150,'28%','dark'],'Розовая':[330,'30%','dark'],'Белая':[250,'12%','light']};
+function applyTheme(){const r=document.documentElement.style;r.setProperty('--h',D.hue);r.setProperty('--s',D.sat||'12%');D.color?r.setProperty('--ac',D.color):r.removeProperty('--ac');document.body.classList.toggle('light',D.theme==='light');document.body.classList.toggle('cin',!!D.cin);document.body.classList.toggle('hide-r',!!D.hideR);
+ $('#av').innerHTML=D.ava?`<img src="${D.ava}" alt="">`:esc(D.nick[0]||'?').toUpperCase();setTab()}
+/* cards */
+const title=m=>m.title||m.name,year=m=>(m.release_date||m.first_air_date||'').slice(0,4),kind=m=>m.media_type||m._k||(m.title?'movie':'tv');
+function card(m){if(!m.poster_path)return'';const k=kind(m);return`<div class="card" tabindex="0" onclick="open_('${k}',${m.id})" onkeydown="event.key==='Enter'&&open_('${k}',${m.id})"><img src="${IMG}w342${m.poster_path}" alt="" loading="lazy" onload="this.classList.add('ok')"><span class="rt">★ ${(m.vote_average||0).toFixed(1)}</span><div class="inf"><b>${esc(title(m))}</b>${year(m)} · ${esc(gn(m))}<div class="ov">${esc(m.overview)}</div></div></div>`}
+let G={};const gn=m=>(m.genre_ids||[]).slice(0,2).map(i=>G[i]).filter(Boolean).join(', ');
+const em=e=>e&&e.message==='nokey'?t('nokey'):e&&e.message==='badkey'?'Ключ TMDB не принят. Проверьте его в ⚙ Настройках.':t('err')+(e&&e.message?' ['+e.message+']':'');
+const skel=n=>Array(n).fill('<div class="card sk"></div>').join('');
+async function rowOf(id,label,path,q,k){const my=NT;const w=document.createElement('section');w.innerHTML=`<h2>${label}</h2><div class="row">${skel(8)}</div>`;$('#app .view').append(w);
+ try{const d=await api(path,q);if(my!==NT)return;w.querySelector('.row').innerHTML=d.results.map(x=>card({...x,_k:k})).join('')||t('empty');return d.results}catch(e){if(my!==NT)return;w.querySelector('.row').innerHTML=`<p>${em(e)}</p>`}}
+/* views */
+let tab='movie',view='home';
+function setTab(){const b=document.querySelector(`nav [data-t="${tab}"]`);document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);x.textContent=t(x.dataset.t)});if(b){$('#pill').style.left=b.offsetLeft+'px';$('#pill').style.width=b.offsetWidth+'px'}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;go('home')});
+let NT=0;function mount(h){NT++;$('#app').innerHTML=`<div class="view">${h||''}</div>`;scrollTo({top:0})}
+async function go(v){view=v;try{history.replaceState(0,'','#'+v)}catch(e){}({home,fav,cal}[v]||home)()}
+async function loadG(){if(!D.key||Object.keys(G).length)return;try{(await Promise.all([api('/genre/movie/list'),api('/genre/tv/list')])).forEach(x=>x.genres.forEach(a=>G[a.id]=a.name))}catch(e){}}
+async function home(){mount();setTab();const my=NT;
+ if(!D.key){$('#app .view').innerHTML=`<div class="g" style="padding:30px;margin-top:20px"><h2>Kinora</h2><p>${t('nokey')}</p><br><button class="btn" onclick="openM('set')">⚙</button></div>`;return}
+ await loadG();if(my!==NT)return;
+ if(D.hist.length){const w=document.createElement('section');w.innerHTML=`<h2>${t('cont')}</h2><div class="row">${D.hist.slice(0,12).map(h=>card(h)).join('')}</div>`;$('#app .view').append(w)}
+ const cfg={movie:[['pop','/movie/popular'],['now','/movie/now_playing'],['top','/movie/top_rated'],['new','/discover/movie',{sort_by:'primary_release_date.desc','primary_release_date.lte':new Date().toISOString().slice(0,10),'vote_count.gte':50}]],
+ tv:[['ptv','/tv/popular'],['top','/tv/top_rated'],['new','/tv/on_the_air']],anim:[['car','/discover/movie',{with_genres:16,sort_by:'popularity.desc'}],['car','/discover/tv',{with_genres:16,sort_by:'popularity.desc'}],['top','/discover/movie',{with_genres:16,sort_by:'vote_average.desc','vote_count.gte':500}]]}[tab];
+ const k=tab==='anim'?'movie':tab;let first=true;
+ for(const [l,p,q] of cfg){if(my!==NT)return;const r=await rowOf(0,t(l)+(tab==='anim'&&p.includes('tv')?' (сериалы)':''),p,q,p.includes('/tv')?'tv':k);
+  if(my!==NT)return;if(first&&r&&r[0]){first=false;const m=r[0];$('#app .view').insertAdjacentHTML('afterbegin',`<div class="hero" style="background-image:url(${m.backdrop_path?IMG+'w1280'+m.backdrop_path:''})"><div><h1 style="font-weight:400;font-size:clamp(1.8rem,5vw,3.2rem)">${esc(title(m))}</h1><p style="max-width:560px;color:var(--mut)">${esc((m.overview||'').slice(0,220))}…</p><span><button class="btn" onclick="open_('${p.includes('/tv')?'tv':k}',${m.id})">${t('watch')}</button></span></div></div>`)}}
+ if(my!==NT)return;if(D.fav.length){const f=D.fav[Math.floor(Math.random()*D.fav.length)];try{const d=await api(`/${f._k}/${f.id}/recommendations`);if(my!==NT)return;const w=document.createElement('section');w.innerHTML=`<h2>${t('rec')}</h2><div class="row">${d.results.map(x=>card({...x,_k:f._k})).join('')}</div>`;$('#app .view').prepend(w)}catch(e){}}
+}
+function fav(){mount(`<h2>♥ ${t('fav')}</h2><div class="grid">${D.fav.map(card).join('')||'<p>'+t('empty')+'</p>'}</div>`);const h=D.hist.length?`<h2>История просмотров</h2><div class="grid">${D.hist.map(card).join('')}</div>`:'';$('#app .view').insertAdjacentHTML('beforeend',h)}
+async function cal(){mount('<h2>Календарь выхода серий</h2><div class="cal" id="cl"><div class="g sk" style="height:90px"></div><div class="g sk" style="height:90px"></div></div>');const my=NT;try{const d=await api('/tv/on_the_air');const rs=await Promise.all(d.results.slice(0,14).map(x=>api('/tv/'+x.id).catch(()=>0)));if(my!==NT)return;
+ const it=rs.filter(x=>x&&x.next_episode_to_air).sort((a,b)=>a.next_episode_to_air.air_date.localeCompare(b.next_episode_to_air.air_date));
+ $('#cl').innerHTML=it.map(x=>`<div class="g" onclick="open_('tv',${x.id})"><img src="${IMG}w154${x.poster_path}" alt=""><div><b>${esc(x.name)}</b><br>S${x.next_episode_to_air.season_number}E${x.next_episode_to_air.episode_number}<br><span style="color:var(--ac)">${x.next_episode_to_air.air_date}</span></div></div>`).join('')||t('empty')}catch(e){$('#cl').textContent=em(e)}}
+/* detail */
+async function open_(k,id){mount('<div class="det g sk" style="height:60vh"></div>');view='d';
+ try{const m=await api(`/${k}/${id}`,{append_to_response:'credits,similar,videos,watch/providers'});
+  const fv=D.fav.some(f=>f.id===id&&f._k===k),vd=(m.videos.results.find(v=>v.site==='YouTube'&&v.type==='Trailer')||m.videos.results.find(v=>v.site==='YouTube')),PR=m['watch/providers'].results,pr=PR[D.lang==='ru'?'RU':'US']||PR.US||Object.values(PR)[0]||{};
+  const sm={id,_k:k,poster_path:m.poster_path,title:m.title,name:m.name,vote_average:m.vote_average,release_date:m.release_date,first_air_date:m.first_air_date,overview:m.overview,genre_ids:m.genres.map(g=>g.id)};
+  $('#app .view').innerHTML=`<div class="hero" style="min-height:34vh;background-image:url(${m.backdrop_path?IMG+'w1280'+m.backdrop_path:''})"></div><div class="det g" style="margin-top:-90px;position:relative"><img src="${m.poster_path?IMG+'w500'+m.poster_path:''}" alt=""><div><h1 style="font-weight:400">${esc(title(m))}</h1><p style="color:var(--mut)">${esc(m.tagline||'')}</p>
+  <div class="tags"><span>${year(m)}</span><span>★ ${m.vote_average.toFixed(1)}</span><span>${m.runtime||m.episode_run_time?.[0]||'—'} мин</span><span>${esc((m.production_countries||m.origin_country?.map(n=>({name:n}))||[]).map(c=>c.name).join(', '))}</span>${m.genres.map(g=>`<span>${esc(g.name)}</span>`).join('')}</div>
+  <p style="margin:14px 0;line-height:1.6;max-width:70ch">${esc(m.overview||'Описание отсутствует.')}</p><p style="color:var(--mut)"><b>${t('cast')}:</b> ${esc(m.credits.cast.slice(0,8).map(c=>c.name).join(', '))}</p><br>
+  <button class="btn" id="w">${t('watch')}</button> <button class="btn o" id="f">${fv?'♥ '+t('unfav'):'♡ '+t('fav')}</button></div></div>
+  <section><h2>${t('sim')}</h2><div class="row">${m.similar.results.map(x=>card({...x,_k:k})).join('')}</div></section>`;
+  $('#f').onclick=()=>{const i=D.fav.findIndex(f=>f.id===id&&f._k===k);i<0?D.fav.unshift(sm):D.fav.splice(i,1);save();$('#f').textContent=i<0?'♥ '+t('unfav'):'♡ '+t('fav');toast(i<0?'Добавлено в избранное':'Удалено из избранного')};
+  $('#w').onclick=()=>{D.hist=[sm,...D.hist.filter(h=>!(h.id===id&&h._k===k))].slice(0,30);save();
+   const links=[...(pr.flatrate||[]),...(pr.rent||[])].slice(0,8).map(p=>esc(p.provider_name)).join(', ');
+   $('#mb').innerHTML=`<h2 style="margin-top:0">${esc(title(m))}</h2>${vd?`<iframe class="pl" allowfullscreen allow="fullscreen;picture-in-picture;encrypted-media" src="https://www.youtube-nocookie.com/embed/${vd.key}?rel=0&cc_load_policy=1"></iframe>`:'<p>Трейлер недоступен.</p>'}<p style="margin:12px 0;color:var(--mut)">${t('nov')}</p>${links?`<p>Доступно в: ${links}</p>`:''}${pr.link?`<p><a style="color:var(--ac)" href="${pr.link}" target="_blank" rel="noopener">Где смотреть легально</a></p>`:'<p>В вашем регионе нет данных о легальных сервисах.</p>'}<br><button class="btn o" onclick="closeM()">Закрыть</button>`;$('#m').classList.add('open')};
+ }catch(e){err404(e)}}
+function err404(e){mount(`<div class="g" style="padding:50px;text-align:center;margin-top:30px"><h1 style="font-size:5rem;color:var(--ac)">404</h1><p>${em(e)}</p><br><button class="btn" onclick="go('home')">На главную</button></div>`)}
+async function rnd(){try{const d=await api('/discover/'+(tab==='tv'?'tv':'movie'),{'vote_count.gte':500,'vote_average.gte':6.5,page:1+Math.floor(Math.random()*20)});const m=d.results[Math.floor(Math.random()*d.results.length)];open_(tab==='tv'?'tv':'movie',m.id)}catch(e){toast(em(e))}}
+/* search */
+let tm;const q=$('#q');
+q.oninput=()=>{clearTimeout(tm);const v=q.value.trim();if(v.length<2){$('#sug').style.display='none';return}tm=setTimeout(async()=>{try{const d=await api('/search/multi',{query:v});const r=d.results.filter(x=>x.media_type!=='person').slice(0,6);$('#sug').innerHTML=r.map(x=>`<div onclick="open_('${x.media_type}',${x.id});$('#sug').style.display='none'">${esc(title(x))} <small style="color:var(--mut)">${year(x)}</small></div>`).join('');$('#sug').style.display=r.length?'block':'none'}catch(e){}},250)};
+document.addEventListener('click',e=>{if(!e.target.closest('.sw'))$('#sug').style.display='none'});
+q.onkeydown=e=>{if(e.key==='Enter'){$('#sug').style.display='none';search(q.value.trim())}};
+let SR=[],F={g:'',y:'',r:0};
+async function search(v){if(!v)return;await loadG();mount(`<h2>«${esc(v)}»</h2><div class="chips"><select id="fg"><option value="">Все жанры</option>${Object.entries(G).map(([i,n])=>`<option value="${i}">${n}</option>`).join('')}</select><input id="fy" type="number" placeholder="Год" style="width:90px;padding:6px 12px;border-radius:99px;background:#0003;border:1px solid var(--line)"><select id="fr"><option value="0">Любой рейтинг</option><option value="6">6+</option><option value="7">7+</option><option value="8">8+</option></select><select id="so"><option value="p">По популярности</option><option value="r">По рейтингу</option></select></div><div class="grid" id="sr">${skel(12)}</div>`);
+ try{const my=NT;const rr=(await api('/search/multi',{query:v})).results.filter(x=>x.media_type!=='person');if(my!==NT)return;SR=rr;const draw=()=>{let r=SR.filter(x=>(!$('#fg').value||(x.genre_ids||[]).includes(+$('#fg').value))&&(!$('#fy').value||year(x)===$('#fy').value)&&(x.vote_average>=+$('#fr').value));r=[...r].sort((a,b)=>$('#so').value==='r'?b.vote_average-a.vote_average:b.popularity-a.popularity);$('#sr').innerHTML=r.map(card).join('')||`<p>${t('empty')}</p>`};['fg','fy','fr','so'].forEach(i=>$('#'+i).oninput=draw);draw()}catch(e){$('#sr').innerHTML=`<p>${em(e)}</p>`}}
+/* modals */
+function openM(w){const mb=$('#mb');
+ if(w==='set')mb.innerHTML=`<h2 style="margin-top:0">⚙ Настройки</h2><label>Ключ TMDB API <input id="k" value="${esc(D.key)}" style="flex:1;padding:8px;border-radius:10px;background:#0003;border:1px solid var(--line)"></label><small style="color:var(--mut)">Бесплатный ключ: themoviedb.org → Settings → API (v3)</small><h2>Тема</h2><div class="chips">${Object.keys(THEMES).map(n=>`<button onclick="th('${n}')">${n}</button>`).join('')}</div><label>Свой цвет <input type="color" id="c" value="#7c6cf0" oninput="D.color=this.value;D.hue=hue(this.value);save();applyTheme()"></label><button class="btn o" onclick="D.color='';save();applyTheme()">Сбросить акцент</button>
+ <h2>Интерфейс</h2><label><input type="checkbox" ${D.cin?'checked':''} onchange="D.cin=+this.checked;save();applyTheme()"> Режим кинотеатра (скрыть панель)</label><label><input type="checkbox" ${D.hideR?'checked':''} onchange="D.hideR=+this.checked;save();applyTheme()"> Скрыть рейтинги на карточках</label><label>Язык <select onchange="D.lang=this.value;save();if(LS.bad)setTimeout(()=>toast('Браузер блокирует сохранение настроек: после перезагрузки ключ и избранное сбросятся. Откройте файл в обычной вкладке браузера.'),600);
+applyTheme();go(view==='d'?'home':view)"><option value="ru" ${D.lang==='ru'?'selected':''}>Русский</option><option value="en" ${D.lang==='en'?'selected':''}>English</option></select></label><br><button class="btn" onclick="D.key=$('#k').value.trim();save();closeM();go('home');toast('Сохранено')">Сохранить</button> <button class="btn o" onclick="closeM()">Закрыть</button>`;
+ else mb.innerHTML=`<h2 style="margin-top:0">Профиль</h2><label>Никнейм <input id="n" value="${esc(D.nick)}" maxlength="20" style="flex:1;padding:8px;border-radius:10px;background:#0003;border:1px solid var(--line)"></label><label>Аватар <input type="file" accept="image/*" id="a"></label><p style="color:var(--mut)">Профиль, избранное и история хранятся в этом браузере. Для входа по e-mail и синхронизации между устройствами нужен серверный бэкенд.</p><br><button class="btn" onclick="D.nick=$('#n').value||'Гость';save();applyTheme();closeM()">Сохранить</button> <button class="btn o" onclick="closeM()">Закрыть</button>`,
+ $('#a').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;c.getContext('2d').drawImage(i,0,0,96,96);D.ava=c.toDataURL('image/jpeg',.8);save();applyTheme()};i.src=r.result};r.readAsDataURL(f)};
+ $('#m').classList.add('open')}
+function closeM(){$('#m').classList.remove('open');$('#mb').innerHTML=''}
+$('#m').addEventListener('click',e=>{if(e.target.id==='m')closeM()});
+function th(n){const [h,s,m]=THEMES[n];D.hue=h;D.sat=s;D.theme=m;D.color='';save();applyTheme()}
+function hue(hex){const n=parseInt(hex.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,M=Math.max(r,g,b),d=M-Math.min(r,g,b);if(!d)return 0;let h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;return Math.round((h*60+360)%360)}
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='/'){e.preventDefault();q.focus()}if(e.key==='Escape'){closeM();D.cin&&(D.cin=0,save(),applyTheme())}if(e.key==='t'){D.cin=D.cin?0:1;save();applyTheme()}});
+addEventListener('resize',setTab);
+if(LS.bad)setTimeout(()=>toast('Браузер блокирует сохранение настроек: после перезагрузки ключ и избранное сбросятся. Откройте файл в обычной вкладке браузера.'),600);
+applyTheme();go((location.hash||'').slice(1)||'home');
+</script>
+</body>
+</html>
